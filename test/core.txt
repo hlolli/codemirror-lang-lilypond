@@ -1,0 +1,104 @@
+# Notes, rests, and durations
+
+{ c4 d'8. ees,!16*3/2 r4 s8 R1 q2 }
+
+==>
+
+Document(BracedBlock(
+  NoteEvent(PitchName,Duration(Number)),
+  NoteEvent(PitchName,OctaveMark,Duration(Number)),
+  NoteEvent(PitchName,OctaveMark,PitchCheck,Duration(Number,Multiplier(Fraction))),
+  RestEvent(Rest,Duration(Number)),
+  RestEvent(Skip,Duration(Number)),
+  MultiMeasureRest(MultiRest,Duration(Number)),
+  ChordRepeat(ChordRepeatName,Duration(Number))))
+
+# Chords and simultaneous music
+
+<< { <c e g>2. } \\ { r2 } >>
+
+==>
+
+Document(SimultaneousMusic(
+  BracedBlock(Chord(
+    ChordPitch(PitchName),
+    ChordPitch(PitchName),
+    ChordPitch(PitchName),
+    Duration(Number))),
+  Operator(VoiceSeparator),
+  BracedBlock(RestEvent(Rest,Duration(Number)))))
+
+# Assignments, strings, commands, and comments
+
+% heading
+title = "A score"
+music = \relative
+%{ block
+   comment %}
+
+==>
+
+Document(
+  LineComment,
+  Assignment(PropertyPath(Identifier),String),
+  Assignment(PropertyPath(Identifier),Command(CommandName)),
+  BlockComment)
+
+# Full identifiers and property paths
+
+bass = { c4 }
+violin.1 = \music
+Staff.c
+
+==>
+
+Document(
+  Assignment(
+    PropertyPath(Identifier),
+    BracedBlock(NoteEvent(PitchName,Duration(Number)))),
+  Assignment(
+    PropertyPath(Identifier,LeadingReal),
+    Command(CommandName)),
+  PropertyPath(Identifier,PitchName))
+
+# Scheme forms
+
+#(define enabled? #t)
+#'(one two)
+$value
+
+==>
+
+Document(
+  SchemeExpression(SchemePrefix,SchemeDatum(SchemeList(
+    SchemeDatum(SchemeAtom),
+    SchemeDatum(SchemeAtom),
+    SchemeDatum(SchemeBoolean)))),
+  SchemeExpression(SchemePrefix,SchemeDatum(SchemeQuote(
+    SchemeDatum(SchemeList(
+      SchemeDatum(SchemeAtom),
+      SchemeDatum(SchemeAtom)))))),
+  SchemeExpression(SchemePrefix,SchemeDatum(SchemeAtom)))
+
+# Nested Scheme and LilyPond
+
+#(list #(1 2) [a b] #{ c4 #} #;ignored kept)
+##{ d4 #}
+
+==>
+
+Document(
+  SchemeExpression(SchemePrefix,SchemeDatum(SchemeList(
+    SchemeDatum(SchemeAtom),
+    SchemeDatum(SchemeVector(
+      SchemeDatum(SchemeNumber),
+      SchemeDatum(SchemeNumber))),
+    SchemeDatum(SchemeBracketList(
+      SchemeDatum(SchemeAtom),
+      SchemeDatum(SchemeAtom))),
+    SchemeDatum(EmbeddedLily(
+      NoteEvent(PitchName,Duration(Number)))),
+    SchemeDatumComment(SchemeDatum(SchemeAtom)),
+    SchemeDatum(SchemeAtom)))),
+  SchemeExpression(SchemePrefix,SchemeDatum(EmbeddedLily(
+    NoteEvent(PitchName,Duration(Number))))))

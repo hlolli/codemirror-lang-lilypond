@@ -1,0 +1,376 @@
+@top Document { item* }
+
+@skip { space }
+
+@external tokens schemeToken from "./tokens" {
+  SchemeAtom,
+  SchemeNumber
+}
+
+@external tokens chordPostEventToken from "./tokens" {
+  ChordPostEvent
+}
+
+@external tokens schemeBlockCommentToken from "./tokens" {
+  SchemeBlockComment
+}
+
+@external specialize { Identifier } lilyWord from "./tokens" {
+  PitchName,
+  Rest,
+  Skip,
+  MultiRest,
+  ChordRepeatName
+}
+
+@precedence {
+  assignment @right,
+  path @right,
+  note @right,
+  duration @right
+}
+
+item {
+  Assignment |
+  BracedBlock |
+  SimultaneousMusic |
+  Chord |
+  EmbeddedLily |
+  SchemeExpression |
+  NoteEvent |
+  RestEvent |
+  MultiMeasureRest |
+  ChordRepeat |
+  Duration |
+  Command |
+  QuotedCommand |
+  String |
+  Fraction |
+  Real |
+  LeadingReal |
+  PropertyPath |
+  Operator |
+  LineComment |
+  BlockComment
+}
+
+Assignment {
+  (PropertyPath | String) !assignment "=" item
+}
+
+PropertyPath {
+  Identifier (!path pathSegment)*
+}
+
+pathSegment {
+  "." (!path (Identifier | PitchName | Rest | Skip | MultiRest | ChordRepeatName | Number))? |
+  LeadingReal
+}
+
+BracedBlock {
+  "{" item* "}"
+}
+
+SimultaneousMusic {
+  "<<" item* ">>"
+}
+
+Chord {
+  "<" chordItem* ">" (!duration Duration)?
+}
+
+chordItem {
+  ChordPitch |
+  BracedBlock |
+  SchemeExpression |
+  Command |
+  QuotedCommand |
+  String |
+  Fraction |
+  Real |
+  LeadingReal |
+  Duration |
+  PropertyPath |
+  ChordOperator |
+  LineComment |
+  BlockComment
+}
+
+ChordPitch {
+  PitchName
+  (!note OctaveMark)?
+  (!note PitchCheck)*
+  (!note OctaveCheck)?
+  (!note ChordPostEvent)*
+}
+
+NoteEvent {
+  PitchName
+  (!note OctaveMark)?
+  (!note PitchCheck)*
+  (!note OctaveCheck)?
+  (!note Duration)?
+}
+
+RestEvent {
+  (Rest | Skip) (!note Duration)?
+}
+
+MultiMeasureRest {
+  MultiRest (!note Duration)?
+}
+
+ChordRepeat {
+  ChordRepeatName (!note Duration)?
+}
+
+Duration {
+  Number (!duration ".")* (!duration Multiplier)*
+}
+
+Multiplier {
+  "*" (Fraction | Real | LeadingReal | Number | SchemeExpression | Command)
+}
+
+PitchCheck {
+  "!" | "?"
+}
+
+OctaveCheck {
+  "=" (!note OctaveMark)?
+}
+
+Command {
+  CommandName | EscapedNumber | Shorthand
+}
+
+EmbeddedLily {
+  "#{" item* "#}"
+}
+
+SchemeExpression {
+  SchemePrefix schemeIgnored* SchemeDatum
+}
+
+SchemePrefix {
+  "#" | "$" | "#@" | "$@"
+}
+
+SchemeDatum {
+  SchemeList |
+  SchemeBracketList |
+  SchemeVector |
+  EmbeddedLily |
+  SchemeQuote |
+  String |
+  SchemeBoolean |
+  SchemeCharacter |
+  SchemeNumber |
+  SchemeAtom
+}
+
+SchemeList {
+  "(" schemePart* ")"
+}
+
+SchemeBracketList {
+  "[" schemePart* "]"
+}
+
+SchemeVector {
+  "#(" schemePart* ")"
+}
+
+schemePart {
+  SchemeDatum |
+  schemeIgnored
+}
+
+schemeIgnored {
+  SchemeLineComment |
+  SchemeBlockComment |
+  GuileBlockComment |
+  SchemeDatumComment
+}
+
+SchemeQuote {
+  ("'" | "`" | "," | ",@") schemeIgnored* SchemeDatum
+}
+
+SchemeDatumComment {
+  "#;" schemeIgnored* SchemeDatum
+}
+
+Operator {
+  commonOperator |
+  ">"
+}
+
+ChordOperator {
+  commonOperator
+}
+
+commonOperator {
+  VoiceSeparator |
+  LyricHyphen |
+  LyricExtender |
+  OctaveMark |
+  "~" |
+  "(" |
+  ")" |
+  "[" |
+  "]" |
+  "|" |
+  ":" |
+  "/" |
+  "/+" |
+  "^" |
+  "_" |
+  "-" |
+  "+" |
+  "*" |
+  "!" |
+  "?" |
+  "=" |
+  "@" |
+  "&" |
+  ";" |
+  "," |
+  "." |
+  "'"
+}
+
+@detectDelim
+
+@tokens {
+  @precedence {
+    BlockComment,
+    LineComment,
+    GuileBlockComment,
+    QuotedCommand,
+    VoiceSeparator,
+    EscapedNumber,
+    CommandName,
+    LyricHyphen,
+    LyricExtender,
+    OctaveMark,
+    "'",
+    ",",
+    Fraction,
+    Real,
+    LeadingReal,
+    "+",
+    "-",
+    ".",
+    Number,
+    space,
+    SchemeBoolean,
+    SchemeCharacter,
+    "#;",
+    "#{",
+    Identifier,
+    Shorthand
+  }
+
+  "{"
+  "}"
+  "<<"
+  ">>"
+  "<"
+  ">"
+  "#{"
+  "#}"
+  "#("
+  "("
+  ")"
+  "["
+  "]"
+
+  BlockComment {
+    "%{" (![%] | "%" ![}])* ("%}" | @eof)
+  }
+
+  LineComment {
+    "%" ![\n\r]*
+  }
+
+  QuotedCommand {
+    "\\" '"' (!["\\] | "\\" _)* ('"' | @eof)
+  }
+
+  VoiceSeparator {
+    "\\\\"
+  }
+
+  EscapedNumber {
+    "\\" @digit+
+  }
+
+  CommandName {
+    "\\" identifierStart (identifierStart | $[-_] identifierStart)*
+  }
+
+  Shorthand {
+    "\\" _
+  }
+
+  LyricHyphen {
+    "--"
+  }
+
+  LyricExtender {
+    "__"
+  }
+
+  OctaveMark {
+    $[',]+
+  }
+
+  Fraction {
+    @digit+ "/" @digit+
+  }
+
+  Real {
+    $[+-]? @digit+ "." @digit+
+  }
+
+  LeadingReal {
+    "." @digit+
+  }
+
+  Number {
+    @digit+
+  }
+
+  Identifier {
+    identifierStart (identifierStart | $[-_] identifierStart)*
+  }
+
+  SchemeBoolean {
+    "#true" | "#false" | "#t" | "#f"
+  }
+
+  SchemeCharacter {
+    "#\\" ("space" | "newline" | "tab" | _)
+  }
+
+  SchemeLineComment {
+    ";" ![\n\r]*
+  }
+
+  GuileBlockComment {
+    "#!" (![!] | "!" ![#])* ("!#" | @eof)
+  }
+
+  String {
+    '"' (!["\\] | "\\" _)* ('"' | @eof)
+  }
+
+  space {
+    $[ \t\n\r\f]+ | "\uFEFF"
+  }
+
+  identifierStart {
+    @asciiLetter | $[\u{80}-\u{10ffff}]
+  }
+}

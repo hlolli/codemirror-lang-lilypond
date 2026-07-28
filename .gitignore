@@ -1,0 +1,22 @@
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+*.tgz
+*.log
+*.tsbuildinfo
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# OS, editor, and assistant state
+.DS_Store
+.idea/
+.vscode/
+.agents/
+.claude/
+.codex/
+.cursor/
+.aider*
