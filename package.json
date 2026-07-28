@@ -1,6 +1,6 @@
 {
   "name": "codemirror-lang-lilypond",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "LilyPond language support for CodeMirror 6",
   "type": "module",
   "main": "dist/index.cjs",
@@ -15,6 +15,7 @@
   },
   "files": [
     "dist",
+    "scripts/generate-completions.mjs",
     "src",
     "README.md",
     "LICENSE",
@@ -24,6 +25,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "rollup -c",
+    "generate:completions": "node scripts/generate-completions.mjs",
     "test": "npm run build && node --test",
     "prepare": "npm run build"
   },
@@ -48,11 +50,13 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.3",
     "@codemirror/language": "^6.12.4",
     "@lezer/highlight": "^1.2.3",
     "@lezer/lr": "^1.4.10"
   },
   "devDependencies": {
+    "@codemirror/state": "^6.7.1",
     "@lezer/generator": "^1.8.0",
     "@rollup/plugin-typescript": "^12.1.4",
     "@types/node": "^24.1.0",

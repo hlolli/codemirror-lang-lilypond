@@ -7,7 +7,14 @@ import {
   indentNodeProp,
 } from "@codemirror/language"
 import {styleTags, tags as t} from "@lezer/highlight"
+import {lilypondCompletionSource} from "./completions"
 import {parser} from "./syntax.grammar"
+
+export {
+  lilypondCompletions,
+  lilypondCompletionSource,
+} from "./completions"
+export {lilypondCommandNames} from "./completions.generated"
 
 export const lilypondLanguage = LRLanguage.define({
   name: "lilypond",
@@ -55,6 +62,7 @@ export const lilypondLanguage = LRLanguage.define({
     ],
   }),
   languageData: {
+    autocomplete: lilypondCompletionSource,
     commentTokens: {
       line: "%",
       block: {open: "%{", close: "%}"},

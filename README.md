@@ -11,6 +11,7 @@ written:
 - note chords, sequential music, and simultaneous music
 - common music operators
 - nested Scheme lists and LilyPond blocks inside Scheme
+- built-in command completion from the pinned LilyPond 2.27.2 source
 
 The parser stays open to user-defined commands. LilyPond resolves command
 types, command arguments, markup signatures, and pitch names from its live
@@ -37,6 +38,11 @@ new EditorView({
 })
 ```
 
+`basicSetup` includes CodeMirror's completion UI. Typing a LilyPond command
+prefix such as `\rel` now offers `\relative`. The package also exports
+`lilypondCompletionSource`, `lilypondCompletions`, and
+`lilypondCommandNames` for custom editor setups.
+
 ## Develop
 
 ```sh
@@ -51,12 +57,23 @@ The first grammar was checked against the lexer and parser in
 It follows the layout of the
 [CodeMirror language package example](https://codemirror.net/examples/lang-package/).
 
-Completion support will follow as a separate module. The plan is to build the
-command list from the docs for the chosen LilyPond version, remove duplicate
-entries, and add hand-written forms for commands with structured arguments.
-The older
-[VSLilyPond snippets project](https://github.com/lhl2617/VSLilyPond-snippets)
-is a useful guide for that data flow.
+Command completion data comes from LilyPond's
+`scripts/build/lilypond-words.py` at the same pinned revision. To refresh it:
+
+```sh
+# Run this from the root of the pinned LilyPond source checkout.
+mkdir -p /tmp/lilypond-words
+python3 scripts/build/lilypond-words.py \
+  --words \
+  --dir=/tmp/lilypond-words
+
+# Then run this from codemirror-lang-lilypond.
+npm run generate:completions -- /tmp/lilypond-words/lilypond-words
+```
+
+This first completion pass covers built-in backslash commands. Context names,
+engravers, properties, and language-specific pitches need syntax-aware
+completion and will follow separately.
 
 ## License
 
